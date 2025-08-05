@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Para Meu Amor - 2 Anos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Parisienne&display=swap');
+
+  /* Fundo animado - partículas (estrelas) */
+  body, html {
+    height: 100%;
+    margin: 0;
+    background: #1a0f2b;
+    overflow: hidden;
+    font-family: 'Great Vibes', cursive;
+    color: #ffd6e8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 20px;
+  }
+
+  canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+
+  h1 {
+    font-size: 4rem;
+    margin-bottom: 10px;
+    text-shadow: 0 0 15px #ffb6c1, 0 0 30px #ff69b4;
+  }
+
+  #typewriter {
+    font-size: 1.8rem;
+    max-width: 600px;
+    margin: 20px auto 40px;
+    line-height: 1.4;
+    color: #ffe4f0;
+    min-height: 110px;
+  }
+
+  button {
+    background: #ff69b4;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 30px;
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 0 0 15px #ff69b4;
+    transition: background 0.3s;
+  }
+  button:hover {
+    background: #ff4b9c;
+  }
+
+  #carta {
+    max-width: 600px;
+    margin: 30px auto 0;
+    padding: 25px 30px;
+    background: rgba(255, 182, 193, 0.85);
+    border-radius: 25px;
+    box-shadow: 0 0 25px #ff69b4;
+    font-family: 'Parisienne', cursive;
+    font-size: 1.6rem;
+    color: #5a0d2a;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1.5s ease, transform 1.5s ease;
+  }
+  #carta.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Créditos pequeno no rodapé */
+  footer {
+    position: fixed;
+    bottom: 10px;
+    width: 100%;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #ffb6c1cc;
+    font-family: Arial, sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<h1>Meu Amor, Kauê</h1>
+
+<div id="typewriter"></div>
+
+<button id="btnCarta">Clique aqui para abrir minha carta</button>
+
+<div id="carta">
+  <p>Há dois anos, meu coração encontrou o seu. Cada instante ao seu lado é uma eternidade de felicidade, sonhos e amor infinito. Obrigado por ser minha luz, meu aconchego, meu tudo.<br><br>Para sempre sua ,<br>Mulher ❤️</p></div>
+
+<audio id="musica" loop autoplay>
+  <source src="https://cdn.pixabay.com/download/audio/2021/09/21/audio_45d12a63c9.mp3?filename=romantic-guitar-music-4909.mp3" type="audio/mpeg">
+  Seu navegador não suporta áudio.
+</audio>
+
+<script>
+  // Fundo animado com partículas (estrelas)
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function random(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+
+  function Star() {
+    this.x = random(0, window.innerWidth);
+    this.y = random(0, window.innerHeight);
+    this.radius = random(0.6, 1.5);
+    this.alpha = random(0.1, 0.9);
+    this.alphaChange = random(0.002, 0.008);
+    this.alphaIncreasing = Math.random() < 0.5;
+  }
+
+  Star.prototype.draw = function() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255, 182, 193, ${this.alpha})`;
+    ctx.shadowColor = '#ffb6c1';
+    ctx.shadowBlur = 8;
+    ctx.fill();
+  };
+
+  Star.prototype.update = function() {
+    if (this.alphaIncreasing) {
+      this.alpha += this.alphaChange;
+      if (this.alpha >= 0.9) this.alphaIncreasing = false;
+    } else {
+      this.alpha -= this.alphaChange;
+      if (this.alpha <= 0.1) this.alphaIncreasing = true;
+    }
+  };
+
+  function initStars() {
+    stars = [];
+    for (let i = 0; i < 120; i++) {
+      stars.push(new Star());
+    }
+  }
+
+  function animateStars() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    stars.forEach(star => {
+      star.update();
+      star.draw();
+    });
+    requestAnimationFrame(animateStars);
+  }
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+    initStars();
+  });
+
+  resizeCanvas();
+  initStars();
+  animateStars();
+
+  // Efeito máquina de escrever para texto
+  const texto = `Dois anos juntos e cada dia ao seu lado é um sonho realizado. Quero viver uma vida inteira te amando assim, profundamente.`;
+  const typewriterEl = document.getElementById('typewriter');
+  let index = 0;
+
+  function typeWriter() {
+    if (index < texto.length) {
+      typewriterEl.textContent += texto.charAt(index);
+      index++;
+      setTimeout(typeWriter, 70);
+    }
+  }
+  typeWriter();
+
+  // Botão para mostrar carta
+  const btnCarta = document.getElementById('btnCarta');
+  const carta = document.getElementById('carta');
+
+  btnCarta.addEventListener('click', () => {
+    carta.classList.add('show');
+    btnCarta.disabled = true;
+    btnCarta.textContent = 'Carta aberta ❤️';
+  });
+
+  // Música autoplay muted para evitar bloqueio no navegador (pode desmutar manualmente)
+  const musica = document.getElementById('musica');
+  musica.volume = 0.2;
+
+</script>
+
+<footer>Feito com amor para EVELLY e KAUÊ 💕</footer>
+
+</body>
+</html>
